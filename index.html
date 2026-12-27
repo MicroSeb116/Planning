@@ -160,9 +160,9 @@ tr.count td.who{text-align:left;font-weight:500}
    Une entrée par semaine, clé = date du lundi (AAAA-MM-JJ).
    Par personne : 7 valeurs (lundi à dimanche). "" = repos, plusieurs créneaux séparés par "/".
    Une personne absente d'une semaine n'a pas encore envoyé son planning pour cette semaine. */
-var PEOPLE = [
+var EQUIPE = [
   {name:'Sébastien', color:'#2f5bea'},
-  {name:'Lilas',     color:'#e4572e'},
+  {name:'Lilas',     color:'#e4572e', fin:'2026-12-28'}, /* fin = premier lundi sans cette personne */
   {name:'David',     color:'#0f8b7d'},
   {name:'Eva',       color:'#b5179e'},
   {name:'Francois',  color:'#d97706'},
@@ -170,7 +170,8 @@ var PEOPLE = [
   {name:'Morgane',   color:'#c2255c'},
   {name:'Yves',      color:'#3b7d1e'}
 ];
-PEOPLE.sort(function(a, b){ return a.name.localeCompare(b.name, 'fr'); }); /* ordre alphabétique */
+EQUIPE.sort(function(a, b){ return a.name.localeCompare(b.name, 'fr'); }); /* ordre alphabétique */
+var PEOPLE = EQUIPE; /* personnes présentes la semaine affichée */
 var DATA = {
   '2026-11-30': {
     'Sébastien':['','8h00-14h00','8h00-14h00','8h00-14h00','11h45-15h30/16h15-22h00','','8h00-11h45/12h30-18h00'],
@@ -398,6 +399,11 @@ function setView(v){
   if(v === 'jour') renderDay(); else renderWeek();
 }
 function refresh(){
+  var key = WK[S.week].key;
+  PEOPLE = EQUIPE.filter(function(p){ return !p.fin || key < p.fin; });
+  document.getElementById('legend').innerHTML = PEOPLE.map(function(p){
+    return '<span><i style="background:' + p.color + '"></i>' + p.name + '</span>';
+  }).join('');
   var a = dateOf(0), b = dateOf(6);
   document.getElementById('weeklabel').innerHTML = 'Semaine ' + isoWeek(a) + '<small>' + short(a) + ' au ' + short(b) + '</small>';
   document.getElementById('prev').disabled = S.week === 0;
@@ -412,9 +418,6 @@ document.getElementById('next').addEventListener('click', function(){ if(S.week 
 document.getElementById('v-semaine').addEventListener('click', function(){ setView('semaine'); });
 document.getElementById('v-jour').addEventListener('click', function(){ setView('jour'); });
 
-document.getElementById('legend').innerHTML = PEOPLE.map(function(p){
-  return '<span><i style="background:' + p.color + '"></i>' + p.name + '</span>';
-}).join('');
 refresh();
 </script>
 </body>
